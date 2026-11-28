@@ -48,7 +48,12 @@
     .candle::before { content: ''; position: absolute; bottom: 100%; left: 0; width: .4rem; height: .55rem; border-radius: 60% 45% 65% 50%; background: #bf5d21; }
     .feature { display: block; width: min(100%, 29rem); justify-self: end; padding: .55rem; background: var(--paper); border: 1px solid var(--ink); border-radius: 48% 48% 1.15rem 1.15rem / 30% 30% 1.15rem 1.15rem; overflow: hidden; text-align: left; }
     .feature .photo { aspect-ratio: 2.45; border-radius: inherit; }
-    .feature-caption { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; padding: .65rem .45rem .25rem; font-weight: bold; }
+    .feature-picture { display: block; position: relative; }
+    .deal-burst { position: absolute; inset: 50% .35rem auto auto; transform: translateY(-50%) rotate(5deg); display: grid; place-content: center; width: clamp(8.5rem, 20vw, 12rem); aspect-ratio: 1.15; text-align: center; color: #fffaf0; line-height: 1.1; font-weight: bold; isolation: isolate; }
+    .deal-burst::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #a8274d; clip-path: polygon(50% 0, 60% 13%, 75% 3%, 80% 21%, 95% 18%, 92% 36%, 100% 46%, 92% 56%, 98% 73%, 83% 74%, 79% 94%, 63% 86%, 50% 100%, 38% 87%, 22% 96%, 18% 77%, 4% 79%, 9% 61%, 0 50%, 10% 39%, 4% 23%, 20% 24%, 25% 6%, 39% 14%); }
+    .deal-burst strong { font: bold clamp(1.15rem, 2.7vw, 1.8rem)/1.15 Georgia, serif; color: #ffe47f; }
+    .feature-caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; padding: .65rem .45rem .25rem; font-weight: bold; }
+    .more-label { text-decoration: underline; text-underline-offset: .2em; }
     .shelf { padding-block: 1.05rem 1.5rem; }
     .shelf h2 { font-size: clamp(2rem, 3.5vw, 2.75rem); }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; margin: .75rem 0 0; padding: 0; list-style: none; }
@@ -70,16 +75,29 @@
     .offer-top .bestseller { font-size: 1.15rem; box-shadow: 0 2px 0 var(--ink); }
     .details { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; font-weight: bold; }
     .details::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; }
-    dialog { width: min(33rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.2rem; border: 1px solid var(--ink); border-radius: 1.2rem; background: var(--paper); color: var(--ink); }
+    html:has(dialog[open]) { overflow: hidden; }
+    dialog { width: min(33rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.2rem; border: 1px solid var(--ink); border-radius: 1.2rem; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
     dialog::backdrop { background: #321326b8; }
     dialog .photo { aspect-ratio: 1.45; margin-top: .9rem; }
     dialog form { display: flex; justify-content: flex-end; }
     #detail-label { font-weight: bold; }
+    dialog.cookie-detail { width: min(58rem, calc(100% - 2rem)); }
+    .cookie-detail .detail-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.5rem); margin-top: .8rem; align-items: start; }
+    .cookie-detail .photo { aspect-ratio: 5 / 4; margin-top: 0; }
+    .cookie-detail #detail-price { font-size: clamp(1.2rem, 3vw, 1.7rem); margin: .45rem 0 1rem; }
+    .cookie-detail #detail-pitch { border-top: 1px solid #39291f55; padding-top: 1rem; }
+    .flavour-options { margin: 0; padding: 0; border: 0; min-width: 0; }
+    .flavour-options legend { padding: 0; margin-bottom: .45rem; font-weight: bold; }
+    .flavour-options label { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--ink); border-radius: 1.5rem; padding: .4rem .7rem; margin: 0 .25rem .45rem 0; cursor: pointer; }
+    .flavour-options label:has(input:checked) { background: var(--sage); font-weight: bold; }
+    .flavour-options input { margin: 0; accent-color: var(--berry); }
     @media (max-width: 42rem) {
       .hero { grid-template-columns: 1fr; }
       .feature { width: 100%; }
       .cards { grid-template-columns: 1fr; }
       .card .photo { aspect-ratio: 2.1; max-height: none; }
+      .cookie-detail .detail-top { grid-template-columns: 1fr; }
+      .cookie-detail .photo { aspect-ratio: 3 / 2; }
     }
   </style>
 </head>
@@ -102,8 +120,11 @@
           </div>
         </div>
         <button class="feature" id="feature" type="button" hidden>
-          <span id="feature-media"></span>
-          <span class="feature-caption" id="feature-name"></span>
+          <span class="feature-picture">
+            <span id="feature-media"></span>
+            <span class="deal-burst" aria-hidden="true">4 cookies for<strong>$9</strong>Save $3</span>
+          </span>
+          <span class="feature-caption"><span id="feature-name"></span><span class="more-label">View more</span></span>
         </button>
       </div>
     </div>
@@ -115,11 +136,23 @@
   </main>
   <dialog id="detail" aria-labelledby="detail-name" aria-describedby="detail-pitch detail-price">
     <form method="dialog"><button class="pill" autofocus>Close</button></form>
-    <h2 id="detail-name"></h2>
-    <div id="detail-media"></div>
+    <div class="detail-top">
+      <div id="detail-media"></div>
+      <div>
+        <h2 id="detail-name" aria-live="polite"></h2>
+        <p class="price" id="detail-price"></p>
+        <fieldset class="flavour-options" id="cookie-flavours" hidden>
+          <legend>Choose a cookie flavour</legend>
+          <label><input type="radio" name="cookie-flavour" value="choc-chip" checked> Choc chip</label>
+          <label><input type="radio" name="cookie-flavour" value="caramel"> Caramel</label>
+          <label><input type="radio" name="cookie-flavour" value="strawberry"> Strawberry cream</label>
+          <label><input type="radio" name="cookie-flavour" value="oreo"> Oreo</label>
+          <p class="price">4 choc chip cookies for $9. Save $3.</p>
+        </fieldset>
+        <p id="detail-label"></p>
+      </div>
+    </div>
     <p id="detail-pitch"></p>
-    <p class="price" id="detail-price"></p>
-    <p id="detail-label"></p>
   </dialog>
   <template id="card-template">
     <li>
@@ -138,6 +171,13 @@
     const cards = document.querySelector('#cards');
     const status = document.querySelector('#status');
     const detail = document.querySelector('#detail');
+    const flavourPicker = document.querySelector('#cookie-flavours');
+    const cookieFlavours = {
+      caramel: { name: 'Caramel cookie', pitch: 'A golden cookie with a soft, buttery caramel centre.', image: 'images/cookie-caramel.png' },
+      strawberry: { name: 'Strawberry cream cookie', pitch: 'Two golden cookie halves with a layer of sweet strawberry cream.', image: 'images/cookie-strawberry.png' },
+      oreo: { name: 'Oreo cookie', pitch: 'A dark chocolate cookie with crunchy Oreo pieces and bits of sweet cream.', image: 'images/cookie-oreo.png' }
+    };
+    let currentCookie;
 
     function photoPlaceholder() {
       const placeholder = document.createElement('span');
@@ -146,6 +186,15 @@
       return placeholder;
     }
 
+    const photoDescriptions = new Map([
+      ['images/cookies-1.jpg', 'Golden choc chip cookies piled in a dish lined with baking paper.'],
+      ['images/brownies.png', 'A stack of dark chocolate brownies with shiny, crackled tops.'],
+      ['images/tiramisu.png', 'A cocoa-dusted slice of tiramisu with layers of cream and sponge.'],
+      ['images/cookie-caramel.png', 'Golden cookies with amber caramel showing in the centre.'],
+      ['images/cookie-strawberry.png', 'Golden cookies with a layer of pink strawberry cream.'],
+      ['images/cookie-oreo.png', 'Dark cookies studded with black wafer pieces and white cream.']
+    ]);
+
     function showPhoto(container, product) {
       if (!product.image) {
         container.replaceChildren(photoPlaceholder());
@@ -153,23 +202,28 @@
       }
       const photo = document.createElement('img');
       photo.className = 'photo';
-      photo.alt = product.name;
+      photo.alt = photoDescriptions.get(product.image) ?? product.name;
       photo.addEventListener('error', () => photo.replaceWith(photoPlaceholder()), { once: true });
       container.replaceChildren(photo);
       photo.src = product.image;
     }
 
+    const cookieName = /\b(?:choc|chocolate)\s*chip\s*cookies?\b|^cookies?$/;
     const defaultPrices = [
       [/\bbrownies?\b/, 2.50],
-      [/\btiramisu\b/, 5],
-      [/\b(?:choc|chocolate)\s*chip\s*cookies?\b|^cookies?$/, 3]
+      [/\btiramisu\b/, 5]
     ];
 
+    function plainName(name) {
+      return name.normalize('NFD').replace(/\p{M}/gu, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
     function priceText(product) {
+      const name = plainName(product.name);
+      if (cookieName.test(name)) return '$3.00';
       const listedPrice = product.price;
       if (typeof listedPrice === 'string' && /\d/.test(listedPrice)) return listedPrice.trim();
-      const name = product.name.normalize('NFD').replace(/\p{M}/gu, '')
-        .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       const price = Number.isFinite(listedPrice) && listedPrice >= 0
         ? listedPrice
         : defaultPrices.find(([pattern]) => pattern.test(name))?.[1];
@@ -179,12 +233,26 @@
       return 'Price not listed';
     }
 
-    function showDetails(product, label, opener) {
+    function showDetailContent(product, price) {
       document.querySelector('#detail-name').textContent = product.name;
       document.querySelector('#detail-pitch').textContent = product.pitch;
-      document.querySelector('#detail-price').textContent = priceText(product);
-      document.querySelector('#detail-label').textContent = label;
+      document.querySelector('#detail-price').textContent = price;
       showPhoto(document.querySelector('#detail-media'), product);
+    }
+
+    flavourPicker.addEventListener('change', event => {
+      const flavour = cookieFlavours[event.target.value] ?? currentCookie;
+      showDetailContent(flavour, '$3.00 each');
+    });
+
+    function showDetails(product, label, opener) {
+      const isCookie = cookieName.test(plainName(product.name));
+      currentCookie = isCookie ? product : undefined;
+      detail.classList.toggle('cookie-detail', isCookie);
+      flavourPicker.hidden = !isCookie;
+      flavourPicker.querySelector('input').checked = true;
+      document.querySelector('#detail-label').textContent = label;
+      showDetailContent(product, isCookie ? '$3.00 each' : priceText(product));
       detail.showModal();
       detail.addEventListener('close', () => opener.focus(), { once: true });
     }
@@ -227,7 +295,7 @@
           button.addEventListener('click', () => showDetails(product, label, button));
           row.append(card);
 
-          if (badge === 'Bestseller' && feature.hidden) {
+          if (cookieName.test(plainName(product.name)) && feature.hidden) {
             document.querySelector('#feature-name').textContent = product.name;
             showPhoto(document.querySelector('#feature-media'), product);
             feature.addEventListener('click', () => showDetails(product, label, feature));
