@@ -7,17 +7,18 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #482244;
-      --paper: #fff9f2;
-      --butter: #ffdf83;
-      --berry: #872354;
-      --pink: #ffd1db;
-      --peach: #ffd9b6;
+      --ink: #39291f;
+      --paper: #fffaf0;
+      --butter: #f5dfac;
+      --berry: #8e3433;
+      --pink: #f3ded8;
+      --peach: #f1dfc5;
+      --sage: #dfe7d2;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 "Trebuchet MS", sans-serif; }
     h1, h2, h3 { font-family: Georgia, serif; line-height: 1.03; margin: 0; }
-    h1 { font-size: clamp(3.5rem, 8vw, 7.5rem); letter-spacing: -.065em; }
+    h1 { font-size: clamp(2.9rem, 7vw, 6.75rem); letter-spacing: -.055em; text-wrap: balance; }
     h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.045em; }
     h3 { font-size: 1.75rem; }
     a { color: inherit; }
@@ -27,14 +28,24 @@
     .skip-link:not(:focus) { clip-path: inset(50%); }
     [hidden] { display: none !important; }
     .wrap { width: min(74rem, calc(100% - 2.5rem)); margin-inline: auto; }
-    .masthead { background: var(--butter); }
-    .brand { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid #48224452; font-weight: bold; }
+    .masthead {
+      background-color: var(--butter);
+      background-image: repeating-linear-gradient(0deg, #8e34330d 0 24px, transparent 24px 48px),
+        repeating-linear-gradient(90deg, #8e34330d 0 24px, transparent 24px 48px);
+      border-bottom: 1px solid #39291f55;
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid #39291f55; font-weight: bold; }
     .hero { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; padding-block: clamp(2rem, 5vw, 4rem); }
-    .hero p { font-size: 1.14rem; margin: 1rem 0 1.4rem; }
+    .offer-note { font-size: 1.2rem; margin: .8rem 0 1.3rem; }
+    .offer-note strong { color: var(--berry); }
     .pill { display: inline-block; background: var(--berry); color: white; border: 1px solid transparent; border-radius: 2rem; padding: .6rem 1.1rem; font-weight: bold; text-decoration: none; }
     .pill:hover { background: var(--ink); }
     .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
     .hero-actions a + a { font-weight: bold; text-underline-offset: .2em; }
+    .offer-top { display: flex; align-items: center; gap: .9rem; margin: 0 0 .9rem; }
+    .place-setting { display: inline-flex; gap: .35rem; align-items: center; }
+    .candle { width: .6rem; height: .85rem; margin-top: .45rem; background: var(--paper); border: 1px solid #785735; border-radius: .1rem; position: relative; }
+    .candle::before { content: ''; position: absolute; bottom: 100%; left: 0; width: .4rem; height: .55rem; border-radius: 60% 45% 65% 50%; background: #bf5d21; }
     .feature { display: block; width: 100%; padding: .55rem; background: var(--paper); border: 1px solid var(--ink); border-radius: 48% 48% 1.15rem 1.15rem / 30% 30% 1.15rem 1.15rem; overflow: hidden; text-align: left; }
     .feature .photo { aspect-ratio: 1.55; border-radius: inherit; }
     .feature-caption { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; padding: .65rem .45rem .25rem; font-weight: bold; }
@@ -43,7 +54,7 @@
     .cards li { display: flex; min-width: 0; }
     .card { position: relative; width: 100%; background: var(--pink); border: 1px solid var(--ink); border-radius: 1rem; padding: .9rem; }
     .cards li:nth-child(3n + 2) .card { background: var(--peach); }
-    .cards li:nth-child(3n) .card { background: var(--butter); }
+    .cards li:nth-child(3n) .card { background: var(--sage); }
     .card:focus-within, .card:hover, .feature:hover { box-shadow: 0 3px 0 var(--ink); }
     .label { display: block; font-size: .88rem; font-weight: bold; margin-bottom: .65rem; }
     .photo { display: block; width: 100%; aspect-ratio: 2.1; object-fit: cover; object-position: center 64%; border-radius: .55rem; }
@@ -53,6 +64,8 @@
     .price { color: var(--berry); font-weight: bold; }
     .badge { display: inline-block; padding: .15rem .65rem; background: var(--berry); color: white; border-radius: 1rem; font-size: .9rem; }
     .badge.new { background: var(--ink); }
+    .badge.bestseller { background: var(--berry); font-weight: bold; font-size: 1rem; padding: .3rem .85rem; }
+    .offer-top .bestseller { font-size: 1.15rem; box-shadow: 0 2px 0 var(--ink); }
     .details { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; font-weight: bold; }
     .details::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; }
     dialog { width: min(33rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.2rem; border: 1px solid var(--ink); border-radius: 1.2rem; background: var(--paper); color: var(--ink); }
@@ -73,8 +86,12 @@
       <div class="brand"><span>ex-e-010</span><a href="#treats">Baked goods</a></div>
       <div class="hero">
         <div>
-          <h1>Something<br>sweet.</h1>
-          <p>Homemade treats for chocolate lovers and anyone with a sweet tooth.</p>
+          <div class="offer-top">
+            <span class="badge bestseller">Bestseller</span>
+            <span class="place-setting" aria-hidden="true"><span class="candle"></span>🍴</span>
+          </div>
+          <h1>4 cookies for $9</h1>
+          <p class="offer-note"><strong>Save $3</strong> on four homemade choc chip cookies.</p>
           <div class="hero-actions">
             <a class="pill" href="#treats">See the baked goods</a>
             <a id="new-link" href="#new-treats" hidden>See new treats</a>
@@ -82,7 +99,7 @@
         </div>
         <button class="feature" id="feature" type="button" hidden>
           <span id="feature-media"></span>
-          <span class="feature-caption"><span class="badge">Bestseller</span><span id="feature-name"></span></span>
+          <span class="feature-caption" id="feature-name"></span>
         </button>
       </div>
     </div>
@@ -138,20 +155,20 @@
       photo.src = product.image;
     }
 
-    const defaultPrices = new Map([
-      ['brownie', 2.50],
-      ['brownies', 2.50],
-      ['tiramisu', 5],
-      ['choc chip cookie', 3],
-      ['choc chip cookies', 3]
-    ]);
+    const defaultPrices = [
+      [/\bbrownies?\b/, 2.50],
+      [/\btiramisu\b/, 5],
+      [/\b(?:choc|chocolate)\s*chip\s*cookies?\b|^cookies?$/, 3]
+    ];
 
     function priceText(product) {
       const listedPrice = product.price;
-      if (typeof listedPrice === 'string' && listedPrice.trim()) return listedPrice.trim();
+      if (typeof listedPrice === 'string' && /\d/.test(listedPrice)) return listedPrice.trim();
+      const name = product.name.normalize('NFD').replace(/\p{M}/gu, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       const price = Number.isFinite(listedPrice) && listedPrice >= 0
         ? listedPrice
-        : defaultPrices.get(product.name.trim().toLowerCase());
+        : defaultPrices.find(([pattern]) => pattern.test(name))?.[1];
       if (typeof price === 'number' && Number.isFinite(price) && price >= 0) {
         return '$' + price.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
@@ -194,6 +211,7 @@
           if (badge) {
             badgeElement.textContent = badge;
             badgeElement.classList.toggle('new', badge === 'New');
+            badgeElement.classList.toggle('bestseller', badge === 'Bestseller');
             badgeElement.hidden = false;
           }
           if (badge === 'New' && !hasNewTreats) {
