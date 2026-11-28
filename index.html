@@ -50,6 +50,7 @@
     .photo.empty { display: grid; place-items: center; background: var(--paper); border: 1px dashed #48224473; text-align: center; }
     .card h3 { margin-top: .8rem; }
     .card p { margin: .5rem 0 .65rem; }
+    .price { color: var(--berry); font-weight: bold; }
     .badge { display: inline-block; padding: .15rem .65rem; background: var(--berry); color: white; border-radius: 1rem; font-size: .9rem; }
     .badge.new { background: var(--ink); }
     .details { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; font-weight: bold; }
@@ -91,11 +92,12 @@
     <p id="status" role="status">Loading baked goods…</p>
     <ul class="cards" id="cards"></ul>
   </main>
-  <dialog id="detail" aria-labelledby="detail-name" aria-describedby="detail-pitch">
+  <dialog id="detail" aria-labelledby="detail-name" aria-describedby="detail-pitch detail-price">
     <form method="dialog"><button class="pill" autofocus>Close</button></form>
     <h2 id="detail-name"></h2>
     <div id="detail-media"></div>
     <p id="detail-pitch"></p>
+    <p class="price" id="detail-price"></p>
     <p id="detail-label"></p>
   </dialog>
   <template id="card-template">
@@ -104,7 +106,8 @@
         <span class="label"></span>
         <div class="card-media"></div>
         <h3></h3>
-        <p></p>
+        <p class="pitch"></p>
+        <p class="price"></p>
         <span class="badge" hidden></span>
         <button class="details" type="button">View details</button>
       </article>
@@ -135,9 +138,18 @@
       photo.src = product.image;
     }
 
+    function priceText(price) {
+      if (typeof price === 'number' && Number.isFinite(price) && price >= 0) {
+        return '$' + price.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (typeof price === 'string' && price.trim()) return price.trim();
+      return 'Price not listed';
+    }
+
     function showDetails(product, label, opener) {
       document.querySelector('#detail-name').textContent = product.name;
       document.querySelector('#detail-pitch').textContent = product.pitch;
+      document.querySelector('#detail-price').textContent = priceText(product.price);
       document.querySelector('#detail-label').textContent = label;
       showPhoto(document.querySelector('#detail-media'), product);
       detail.showModal();
@@ -164,7 +176,8 @@
           card.querySelector('.label').textContent = label;
           showPhoto(card.querySelector('.card-media'), product);
           card.querySelector('h3').textContent = product.name;
-          card.querySelector('p').textContent = product.pitch;
+          card.querySelector('.pitch').textContent = product.pitch;
+          card.querySelector('.price').textContent = priceText(product.price);
           const badgeElement = card.querySelector('.badge');
           if (badge) {
             badgeElement.textContent = badge;
