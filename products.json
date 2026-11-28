@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Choc chip cookies",
+    "pitch": "Chocolate chips in every bite make these cookies a treat worth reaching for.",
+    "label": "Handmade with the best ingredients.\nBestseller",
+    "image": "images/cookies-1.jpg"
+  },
+  {
+    "name": "Brownies",
+    "pitch": "A rich chocolate treat for when you're craving something sweet.",
+    "label": "Handmade with the best ingredients.\nNew",
+    "image": "images/brownies.png"
+  },
+  {
+    "name": "Tiramisu",
+    "pitch": "Layers of coffee-soaked sponge and cream with a dusting of cocoa.",
+    "label": "Handmade with the best ingredients.\nNew",
+    "image": "images/tiramisu.png"
+  }
+]
