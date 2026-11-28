@@ -138,18 +138,30 @@
       photo.src = product.image;
     }
 
-    function priceText(price) {
+    const defaultPrices = new Map([
+      ['brownie', 2.50],
+      ['brownies', 2.50],
+      ['tiramisu', 5],
+      ['choc chip cookie', 3],
+      ['choc chip cookies', 3]
+    ]);
+
+    function priceText(product) {
+      const listedPrice = product.price;
+      if (typeof listedPrice === 'string' && listedPrice.trim()) return listedPrice.trim();
+      const price = Number.isFinite(listedPrice) && listedPrice >= 0
+        ? listedPrice
+        : defaultPrices.get(product.name.trim().toLowerCase());
       if (typeof price === 'number' && Number.isFinite(price) && price >= 0) {
         return '$' + price.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
-      if (typeof price === 'string' && price.trim()) return price.trim();
       return 'Price not listed';
     }
 
     function showDetails(product, label, opener) {
       document.querySelector('#detail-name').textContent = product.name;
       document.querySelector('#detail-pitch').textContent = product.pitch;
-      document.querySelector('#detail-price').textContent = priceText(product.price);
+      document.querySelector('#detail-price').textContent = priceText(product);
       document.querySelector('#detail-label').textContent = label;
       showPhoto(document.querySelector('#detail-media'), product);
       detail.showModal();
@@ -177,7 +189,7 @@
           showPhoto(card.querySelector('.card-media'), product);
           card.querySelector('h3').textContent = product.name;
           card.querySelector('.pitch').textContent = product.pitch;
-          card.querySelector('.price').textContent = priceText(product.price);
+          card.querySelector('.price').textContent = priceText(product);
           const badgeElement = card.querySelector('.badge');
           if (badge) {
             badgeElement.textContent = badge;
